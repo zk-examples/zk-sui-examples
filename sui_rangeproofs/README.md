@@ -35,6 +35,10 @@ The tests use an official Sui framework vector:
   `bits = 32`
 - `rejects_wrong_bit_width` checks that the same proof is rejected with
   `bits = 16`
+- `rejects_corrupted_proof` checks that a mutated proof is rejected with
+  `bits = 32`
+- `aborts_unsupported_bulletproof_version` checks that unsupported versions
+  abort before native verification
 
 ## Input rules
 
