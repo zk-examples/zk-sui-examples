@@ -1,0 +1,5 @@
+[package]
+name = "ark_mimc_bls12381"
+edition = "2024"
+
+[dependencies]

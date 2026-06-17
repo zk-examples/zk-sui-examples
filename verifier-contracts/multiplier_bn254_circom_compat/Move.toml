@@ -1,0 +1,5 @@
+[package]
+name = "multiplier_bn254_circom_compat"
+edition = "2024"
+
+[dependencies]

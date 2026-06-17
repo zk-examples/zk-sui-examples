@@ -1,0 +1,5 @@
+[package]
+name = "multiplier_bls12381"
+edition = "2024"
+
+[dependencies]

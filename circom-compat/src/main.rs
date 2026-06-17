@@ -5,8 +5,43 @@ use ark_groth16::Groth16;
 use ark_serialize::CanonicalSerialize;
 use ark_std::rand::thread_rng;
 use color_eyre::Result;
+use serde_json::{Value, json};
+use std::{fs, path::Path};
 
 type GrothBn = Groth16<Bn254>;
+
+fn build_bundle_json(verification_key: &str, proof: &str, public_inputs: &str) -> Value {
+    json!({
+        "curve": "bn254",
+        "verification_key": verification_key,
+        "proof": proof,
+        "public_inputs": [public_inputs],
+    })
+}
+
+fn write_bundle(path: impl AsRef<Path>, bundle: &Value) -> Result<()> {
+    let path = path.as_ref();
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(path, serde_json::to_string_pretty(bundle)?)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bundle_json_contains_export_sui_verifier_fields() {
+        let bundle = build_bundle_json("vk_hex", "proof_hex", "inputs_hex");
+
+        assert_eq!(bundle["curve"], "bn254");
+        assert_eq!(bundle["verification_key"], "vk_hex");
+        assert_eq!(bundle["proof"], "proof_hex");
+        assert_eq!(bundle["public_inputs"][0], "inputs_hex");
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -43,12 +78,14 @@ async fn main() -> Result<()> {
     // Print verifying key
     let mut pk_bytes = Vec::new();
     params.vk.serialize_compressed(&mut pk_bytes).unwrap();
-    println!("\nVerifying key: {}", hex::encode(pk_bytes));
+    let verifying_key_hex = hex::encode(pk_bytes);
+    println!("\nVerifying key: {verifying_key_hex}");
 
     // Print proof
     let mut proof_serialized = Vec::new();
     proof.serialize_compressed(&mut proof_serialized).unwrap();
-    println!("\nProof: {}", hex::encode(proof_serialized));
+    let proof_hex = hex::encode(proof_serialized);
+    println!("\nProof: {proof_hex}");
 
     // Print public inputs. Note that they are concatenated.
     let mut public_inputs_serialized = Vec::new();
@@ -57,7 +94,13 @@ async fn main() -> Result<()> {
             .serialize_compressed(&mut public_inputs_serialized)
             .unwrap();
     });
-    println!("\nPublic inputs: {}", hex::encode(public_inputs_serialized));
+    let public_inputs_hex = hex::encode(public_inputs_serialized);
+    println!("\nPublic inputs: {public_inputs_hex}");
+
+    let bundle = build_bundle_json(&verifying_key_hex, &proof_hex, &public_inputs_hex);
+    let bundle_path = "artifacts/multiplier_bn254.json";
+    write_bundle(bundle_path, &bundle)?;
+    println!("\nWrote compact bundle: {bundle_path}");
 
     Ok(())
 }

@@ -1,3 +1,10 @@
 Multiplier_js
 *.r1cs
 target
+**/build/
+*.bin
+*.hex
+*.zkey
+*.sym
+*.ptau
+*.wtns
