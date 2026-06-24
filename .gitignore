@@ -3,6 +3,8 @@ Multiplier_js
 target
 **/build/
 *.bin
+!circuits/cubic-gnark/proof.bin
+!circuits/cubic-gnark/verification_key.bin
 *.hex
 *.zkey
 *.sym

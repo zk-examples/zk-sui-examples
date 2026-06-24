@@ -1,0 +1,5 @@
+[package]
+name = "cubic_gnark_bin_bls12381"
+edition = "2024"
+
+[dependencies]

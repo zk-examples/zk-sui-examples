@@ -17,10 +17,13 @@ For more details, see:
 Install the generator and the Sui CLI:
 
 ```sh
-cargo install export-sui-verifier
+cargo install export-sui-verifier --version 0.3.0 --locked
 sui --version
 export-sui-verifier --help
 ```
+
+The Gnark examples below require `export-sui-verifier` 0.3.0 or newer so the
+CLI can auto-detect native Gnark JSON and Gnark `WriteTo` binary artifacts.
 
 ## How to use
 
@@ -160,7 +163,15 @@ cd ../..
 
 ### Cubic
 
-`circuits/cubic-gnark` contains a Gnark circuit and exports a snarkjs-compatible `verification_key.json` and `proof.json`.
+`circuits/cubic-gnark` contains a Gnark circuit and exports the same BLS12-381
+proof artifacts in three formats:
+
+- snarkjs-compatible JSON: `verification_key.json`, `proof.json`
+- native Gnark JSON from `gnark-to-snarkjs`: `verification_key_gnark.json`, `proof_gnark.json`, `public.json`
+- native Gnark `WriteTo` binary from `gnark-to-snarkjs`: `verification_key.bin`, `proof.bin`, `public.json`
+
+The native Gnark formats require `github.com/mysteryon88/gnark-to-snarkjs`
+v1.1.0 or newer.
 
 #### Step 1 - Generate Gnark artifacts
 
@@ -170,13 +181,34 @@ go run .
 cd ../..
 ```
 
-#### Step 2 - Export and test the Sui verifier
+#### Step 2 - Export and test from snarkjs-compatible JSON
 
 ```sh
 export-sui-verifier --vk circuits/cubic-gnark/verification_key.json --proof circuits/cubic-gnark/proof.json --out verifier-contracts/cubic_gnark_bls12381 --force --run-sui-test
 
 cd verifier-contracts/cubic_gnark_bls12381
 sui move test
+cd ../..
+```
+
+#### Step 3 - Export and test from native Gnark JSON
+
+```sh
+export-sui-verifier --vk circuits/cubic-gnark/verification_key_gnark.json --proof circuits/cubic-gnark/proof_gnark.json --public circuits/cubic-gnark/public.json --out verifier-contracts/cubic_gnark_native_json_bls12381 --force --run-sui-test
+
+cd verifier-contracts/cubic_gnark_native_json_bls12381
+sui move test
+cd ../..
+```
+
+#### Step 4 - Export and test from native Gnark binary
+
+```sh
+export-sui-verifier --vk circuits/cubic-gnark/verification_key.bin --proof circuits/cubic-gnark/proof.bin --public circuits/cubic-gnark/public.json --out verifier-contracts/cubic_gnark_bin_bls12381 --force --run-sui-test
+
+cd verifier-contracts/cubic_gnark_bin_bls12381
+sui move test
+cd ../..
 ```
 
 ## Arkworks
