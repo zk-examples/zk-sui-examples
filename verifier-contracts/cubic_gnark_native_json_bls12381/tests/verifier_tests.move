@@ -5,7 +5,7 @@ use cubic_gnark_native_json_bls12381::verifier;
 use std::vector;
 
 fun proof_bytes(): vector<u8> {
-    x"a8141ed423a9b6909b2b62bbfacde435226a5760ae21fba2d6a9d779ef52ee048f25406dfd0d78c8f1173e3b0bdc478ea940dcec362e77d99d3d91af69d6ece1bc341ab4286011a54e96f2f320f5fdb55b5dd5e9c31c98cdfbd5ef48b4ae80e3155dd34264044f641d7489504aa8d97a11ceed8661a2b9b4c1e007c5715117cdfcc3629e244967fd47057d5e1958c48eb53b7e006eafaa9aac7e83b7358d06e29ebce1dd0fcd3aed07636bda5ec6b9dc0e1d94a5abcc5345adc0ee251aad32ff"
+    x"8dccc456b6ac7739818a0ec8d9453da673b73440f569dd5e89d514d00f1b4bebdfd3f870529af2dd694c6688db3d76c6b66ba30bf2ae5798a4b5c936f63b75e24574ff5ec5d4687aa567ab7d6253edd7b7f75edce842449d842f279e9e1cd3310fc73b549a783ecddbb03d07194b754e8dd59cd446a777e935c88eebe4ad84d1b56fec6e4a116f2b7e8586dd35380a5092a9e5e7e15d838e68a056aa7559a57c552a5ea84e8516fda40178b5ccd5c7484043c9e512112488c12f05e6bc11989e"
 }
 
 fun public_inputs_bytes(): vector<u8> {
@@ -20,9 +20,58 @@ fun verify_valid_proof() {
 #[test]
 fun reject_invalid_proof() {
     let mut proof = proof_bytes();
-    let _last = proof.pop_back();
-    proof.push_back(0);
+    let last = proof.pop_back();
+    if (last == 0) {
+        proof.push_back(1);
+    } else {
+        proof.push_back(0);
+    };
     assert!(!verifier::verify(proof, public_inputs_bytes()));
+}
+
+#[test]
+fun verify_valid_proof_with_bound_prepared_key() {
+    let prepared = verifier::prepare_bound();
+    assert!(verifier::verify_with_bound_prepared(
+        &prepared,
+        proof_bytes(),
+        public_inputs_bytes(),
+    ));
+}
+
+#[test]
+fun reject_wrong_public_input_lengths() {
+    let mut truncated = public_inputs_bytes();
+    if (vector::is_empty(&truncated)) {
+        truncated.push_back(0);
+    } else {
+        let _last = truncated.pop_back();
+    };
+    assert!(!verifier::verify(proof_bytes(), truncated));
+
+    let mut extra_scalar = public_inputs_bytes();
+    let mut i = 0;
+    while (i < 32) {
+        extra_scalar.push_back(0);
+        i = i + 1;
+    };
+    assert!(!verifier::verify(proof_bytes(), extra_scalar));
+}
+
+#[test]
+fun reject_noncanonical_public_input_at_modulus() {
+    assert!(!verifier::verify(
+        proof_bytes(),
+        x"01000000fffffffffe5bfeff02a4bd5305d8a10908d83933487d9d2953a7ed73",
+    ));
+}
+
+#[test]
+fun reject_noncanonical_public_input_at_modulus_plus_one() {
+    assert!(!verifier::verify(
+        proof_bytes(),
+        x"02000000fffffffffe5bfeff02a4bd5305d8a10908d83933487d9d2953a7ed73",
+    ));
 }
 
 #[test]

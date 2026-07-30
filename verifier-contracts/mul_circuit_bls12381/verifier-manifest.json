@@ -1,0 +1,20 @@
+{
+  "schema": "groth16-verifier-manifest-v1",
+  "generator": {
+    "name": "export-sui-verifier-core",
+    "version": "0.4.1"
+  },
+  "protocol": "groth16",
+  "curve": "bls12381",
+  "public_inputs": 1,
+  "vk_sha256": "d4479485f722994873c263d2567f83cc36878468ddf1f0da36093103051dea4e",
+  "circuit_sha256": null,
+  "source_format": "snarkjs-json",
+  "serialization_format": "sui-arkworks-canonical-compressed-v1",
+  "package": "mul_circuit_bls12381",
+  "module": "verifier",
+  "dependencies": {
+    "sui-framework": "provided-by-sui-cli",
+    "arkworks": "0.6"
+  }
+}

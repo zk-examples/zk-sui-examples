@@ -1,45 +1,57 @@
 module multiplier_bn254::verifier;
 
 use sui::groth16;
+use std::vector;
 
 const EInvalidProof: u64 = 1;
+const EXPECTED_PROOF_BYTES: u64 = 128;
+const EXPECTED_PUBLIC_INPUTS_BYTES: u64 = 32;
 
-public fun verifying_key_bytes(): vector<u8> {
-    x"2318691fb51861fade5af359bea2c35bc8fceb4abed9930ca603826aba2e2a1f6f6f02ea0d030a12eaa908e0d300d6ca9e7dcb46547c33810d48070ae5a04721ce7cd86092ee45b816b754d9487e94e7552788b7ea6ecb5e17597c71820e9b2bedf692d95cbdde46ddda5ef7d422436779445c5e66006a42761e1f12efde0018c212f3aeb785e49712e7a9353349aaf1255dfb31b7bf60723a480d9293938e19dac5d4feaa4209ea6669d220d35d38b4e98bdea3871a28c8ba4ea66fbdbe3f037844f0a2fd0873c71bd3fe4feb621c818e5921693c16065a7bc1461cebe3a10d02000000000000008b9b22f88f5f54a719ee01a7142d8c7f1e2b4b1f0e6f8fb961adc4ddb7f35522ef8d1fe966bd370dafd132cad2746cc009f825d38e2e5174edbbae7b8b040e19"
+public struct BoundPreparedVerifyingKey has drop {
+    inner: groth16::PreparedVerifyingKey,
 }
 
-public fun prepare(): groth16::PreparedVerifyingKey {
+public fun verifying_key_bytes(): vector<u8> {
+    x"9498ee37b0ef7a2268cd0c438f4020bd3400c7ea83b994ff732eada1e0bb82a2b057dbc34fb2a2f8befb1e4f21ebeca1472d625f344095bcca1a7b83bb457b1eb368fb02d032608ffcf8fd6ab6439c45fa9a0119d4bf8191e56a517a01670206edf692d95cbdde46ddda5ef7d422436779445c5e66006a42761e1f12efde0018c212f3aeb785e49712e7a9353349aaf1255dfb31b7bf60723a480d9293938e192a47162e000b217ba536810e43755b63fc57def1f0a8fa10fc7d76347dad482b01ffdc1e3b4712e486155619c9f99358287dc4a6404507fcbc62a547e040551f0200000000000000976a21ddcf29ece49d54d9315fd0eb66963fe10ff37c08b7a8b612689c49151be1428bd4adfb004ac9fb0d07381ab377da1512ab88e3c7d53dc6d23d441fe21f"
+}
+
+public fun vk_fingerprint(): vector<u8> {
+    x"961717fb083480b33d4b44d25fe470461393cd86f97b6ebba352eedea4aa3375"
+}
+
+fun prepare_embedded(): groth16::PreparedVerifyingKey {
     let curve = groth16::bn254();
     let vk = verifying_key_bytes();
     groth16::prepare_verifying_key(&curve, &vk)
 }
 
-public fun verify(proof_bytes: vector<u8>, public_inputs_bytes: vector<u8>): bool {
-    let curve = groth16::bn254();
-    let pvk = prepare();
-    let proof_points = groth16::proof_points_from_bytes(proof_bytes);
-    let public_inputs = groth16::public_proof_inputs_from_bytes(public_inputs_bytes);
-
-    groth16::verify_groth16_proof(
-        &curve,
-        &pvk,
-        &public_inputs,
-        &proof_points,
-    )
+public fun prepare_bound(): BoundPreparedVerifyingKey {
+    BoundPreparedVerifyingKey { inner: prepare_embedded() }
 }
 
-public fun verify_with_prepared(
-    prepared_verifying_key: &groth16::PreparedVerifyingKey,
+public fun verify(proof_bytes: vector<u8>, public_inputs_bytes: vector<u8>): bool {
+    let prepared = prepare_bound();
+    verify_with_bound_prepared(&prepared, proof_bytes, public_inputs_bytes)
+}
+
+public fun verify_with_bound_prepared(
+    prepared_verifying_key: &BoundPreparedVerifyingKey,
     proof_bytes: vector<u8>,
     public_inputs_bytes: vector<u8>,
 ): bool {
+    if (
+        vector::length(&proof_bytes) != EXPECTED_PROOF_BYTES
+        || vector::length(&public_inputs_bytes) != EXPECTED_PUBLIC_INPUTS_BYTES
+    ) {
+        return false
+    };
     let curve = groth16::bn254();
     let proof_points = groth16::proof_points_from_bytes(proof_bytes);
     let public_inputs = groth16::public_proof_inputs_from_bytes(public_inputs_bytes);
 
     groth16::verify_groth16_proof(
         &curve,
-        prepared_verifying_key,
+        &prepared_verifying_key.inner,
         &public_inputs,
         &proof_points,
     )
