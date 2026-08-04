@@ -2,12 +2,12 @@
   "schema": "groth16-verifier-manifest-v1",
   "generator": {
     "name": "export-sui-verifier-core",
-    "version": "0.4.1"
+    "version": "0.4.2"
   },
   "protocol": "groth16",
   "curve": "bls12381",
   "public_inputs": 1,
-  "vk_sha256": "d28ea3637a6e2f4f7335147b2bf7996a0617975fc9cac838372f98b5f01f5abc",
+  "vk_sha256": "6a1975348b1aaa429681f3886c094d425b82ec9fe19afdd6e3b14a00ead42ac1",
   "circuit_sha256": null,
   "source_format": "gnark-binary",
   "serialization_format": "sui-arkworks-canonical-compressed-v1",
