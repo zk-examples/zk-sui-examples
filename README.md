@@ -17,7 +17,7 @@ For more details, see:
 Install the generator and the Sui CLI:
 
 ```sh
-cargo install export-sui-verifier --version 0.3.0 --locked
+cargo install export-sui-verifier --version 0.5.1 --locked
 sui --version
 export-sui-verifier --help
 ```
